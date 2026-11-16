@@ -16,8 +16,9 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "80px",
-          backgroundColor: "#14140f",
-          color: "#f2f0ea",
+          backgroundColor: "#0e0c09",
+          backgroundImage: "radial-gradient(circle at 85% 15%, rgba(201,163,91,0.28), transparent 55%)",
+          color: "#f3ecdf",
           fontFamily: "sans-serif",
         }}
       >
@@ -27,14 +28,14 @@ export default function Image() {
             fontSize: 24,
             letterSpacing: 4,
             textTransform: "uppercase",
-            color: "#e0925a",
+            color: "#d4b06a",
           }}
         >
           {profile.role}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 76, fontWeight: 600, lineHeight: 1.1 }}>{profile.name}</div>
-          <div style={{ display: "flex", fontSize: 28, color: "#c7c4b8", marginTop: 20, maxWidth: 900 }}>
+          <div style={{ display: "flex", fontSize: 28, color: "#c9c0af", marginTop: 20, maxWidth: 900 }}>
             ASP.NET Core 9 · Entity Framework Core · SQL Server · Next.js · React
           </div>
         </div>

@@ -10,8 +10,8 @@ export default function ScrollProgress() {
     const update = () => {
       const doc = document.documentElement;
       const max = doc.scrollHeight - doc.clientHeight;
-      const pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
-      if (barRef.current) barRef.current.style.width = `${pct}%`;
+      const progress = max > 0 ? doc.scrollTop / max : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
       frame = 0;
     };
     const onScroll = () => {
@@ -30,7 +30,11 @@ export default function ScrollProgress() {
 
   return (
     <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-0.5 bg-transparent">
-      <div ref={barRef} className="h-full w-0 bg-accent" />
+      <div
+        ref={barRef}
+        style={{ transform: "scaleX(0)" }}
+        className="h-full w-full origin-left bg-linear-to-r from-accent via-gold-light to-gold"
+      />
     </div>
   );
 }

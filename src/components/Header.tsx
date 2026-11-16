@@ -46,18 +46,26 @@ export default function Header() {
   return (
     <>
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b-2 transition-colors duration-300 ${
-        scrolled || open ? "border-line bg-paper/90 backdrop-blur-sm" : "border-transparent bg-transparent"
+      className={`animate-header-in fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ${
+        scrolled || open ? "border-line bg-paper/75 backdrop-blur-xl" : "border-transparent bg-transparent"
       }`}
     >
       <Container className="flex h-16 items-center justify-between sm:h-20">
         <a
           href="#top"
-          className="font-display text-lg font-semibold tracking-tight text-ink"
+          className="group flex items-center gap-3 text-ink"
           onClick={() => setOpen(false)}
         >
-          Anil Kumar Dhakad
-          <span className="text-accent">.</span>
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-accent/50 font-display text-[15px] font-semibold italic text-accent transition-colors duration-500 group-hover:bg-accent group-hover:text-paper"
+          >
+            AD
+          </span>
+          <span className="font-display text-xl font-semibold tracking-tight sm:text-[1.35rem]">
+            Anil Kumar Dhakad
+            <span className="text-accent">.</span>
+          </span>
         </a>
 
         <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
@@ -68,13 +76,13 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "true" : undefined}
-                className={`group relative py-1 text-sm transition-colors ${
+                className={`group relative py-1 text-[11px] uppercase tracking-[0.2em] transition-colors duration-300 ${
                   isActive ? "text-ink" : "text-ink-soft hover:text-ink"
                 }`}
               >
                 {link.label}
                 <span
-                  className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-300 ease-out ${
+                  className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                   }`}
                 />
@@ -88,8 +96,12 @@ export default function Header() {
             href={profile.resumeHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="border border-ink/20 px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+            className="group relative isolate inline-flex overflow-hidden rounded-full border border-accent/60 px-5 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-accent transition-colors duration-500 hover:text-paper"
           >
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 translate-y-full bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0"
+            />
             Resume
           </a>
         </div>
@@ -103,10 +115,10 @@ export default function Header() {
           className="relative z-10 flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"
         >
           <span
-            className={`h-px w-6 bg-ink transition-transform duration-200 ${open ? "translate-y-[3.5px] rotate-45" : ""}`}
+            className={`h-px w-6 bg-ink transition-transform duration-300 ${open ? "translate-y-[3.5px] rotate-45" : ""}`}
           />
           <span
-            className={`h-px w-6 bg-ink transition-transform duration-200 ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`}
+            className={`h-px w-6 bg-ink transition-transform duration-300 ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`}
           />
         </button>
       </Container>
@@ -114,7 +126,7 @@ export default function Header() {
 
     <div
       id="mobile-menu"
-      className={`fixed inset-x-0 top-16 bottom-0 z-40 bg-paper transition-opacity duration-300 ease-out sm:top-20 md:hidden ${
+      className={`fixed inset-x-0 top-16 bottom-0 z-40 bg-paper transition-opacity duration-500 ease-out sm:top-20 md:hidden ${
         open ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
     >
@@ -125,13 +137,14 @@ export default function Header() {
               key={link.href}
               href={link.href}
               onClick={() => setOpen(false)}
-              className="border-b border-line py-4 font-display text-2xl font-semibold text-ink transition-all duration-300 ease-out"
+              className="flex items-baseline gap-4 border-b border-line py-4 font-display text-3xl font-medium text-ink transition-all duration-500 ease-out"
               style={{
-                transitionDelay: open ? `${i * 50}ms` : "0ms",
+                transitionDelay: open ? `${i * 60}ms` : "0ms",
                 opacity: open ? 1 : 0,
-                transform: open ? "translateY(0)" : "translateY(10px)",
+                transform: open ? "translateY(0)" : "translateY(14px)",
               }}
             >
+              <span className="font-mono text-[10px] tracking-[0.2em] text-accent">0{i + 1}</span>
               {link.label}
             </a>
           ))}
@@ -141,11 +154,11 @@ export default function Header() {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => setOpen(false)}
-          className="border-2 border-ink px-4 py-3.5 text-center text-sm font-semibold text-ink transition-all duration-300 ease-out"
+          className="rounded-full border border-accent px-4 py-3.5 text-center text-[12px] font-medium uppercase tracking-[0.2em] text-accent transition-all duration-500 ease-out"
           style={{
-            transitionDelay: open ? `${navLinks.length * 50}ms` : "0ms",
+            transitionDelay: open ? `${navLinks.length * 60}ms` : "0ms",
             opacity: open ? 1 : 0,
-            transform: open ? "translateY(0)" : "translateY(10px)",
+            transform: open ? "translateY(0)" : "translateY(14px)",
           }}
         >
           Resume

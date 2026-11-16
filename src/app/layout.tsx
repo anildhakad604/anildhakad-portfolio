@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Inter, Cormorant_Garamond, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import CursorLines from "@/components/CursorLines";
+import CursorGlow from "@/components/CursorGlow";
 import ScrollProgress from "@/components/ScrollProgress";
 import { profile, siteConfig } from "@/lib/data";
 import "./globals.css";
@@ -14,9 +14,11 @@ const inter = Inter({
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -100,7 +102,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full scroll-pt-16 sm:scroll-pt-20`}
+      className={`${inter.variable} ${cormorant.variable} ${jetbrainsMono.variable} h-full scroll-pt-16 sm:scroll-pt-20`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink antialiased">
         <Script id="js-flag" strategy="beforeInteractive">
@@ -113,7 +115,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <ScrollProgress />
-        <CursorLines />
+        <CursorGlow />
         <Header />
         <main id="main" className="flex-1">
           {children}

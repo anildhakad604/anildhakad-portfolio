@@ -112,6 +112,16 @@ export const clientWork: ClientProject[] = [
     screenshotAlt: "Dr Astro Crystals homepage with a crystal bowl hero image and shop-by-category section",
   },
   {
+    name: "KOI Luxury",
+    url: "https://koiluxury.com/",
+    domain: "koiluxury.com",
+    category: "E-Commerce",
+    description:
+      "Luxury shower gel brand store built on ASP.NET Core and EF Core with SQL Server, featuring bundle pricing, a fragrance finder, reviews, Google sign-in, and an admin panel.",
+    screenshot: "/projects/koiluxury.jpg",
+    screenshotAlt: "KOI homepage with three luxury shower gel bottles on stone plinths surrounded by fruit and flowers",
+  },
+  {
     name: "GoExotic",
     url: "https://www.goexotic.co/",
     domain: "goexotic.co",
@@ -150,6 +160,16 @@ export const clientWork: ClientProject[] = [
       "Booking platform connecting households with private chefs for at-home meal service, with tiered packages and online booking.",
     screenshot: "/projects/walkinchef.jpg",
     screenshotAlt: "The Walk-In Chef homepage with a chef cooking hero image",
+  },
+  {
+    name: "TTI Tours",
+    url: "https://travelindiatourindia.com/",
+    domain: "travelindiatourindia.com",
+    category: "Travel",
+    description:
+      "India tour operator site built on ASP.NET Core MVC, offering themed and regional tour packages with enquiry flows, tour personalization, and a travel blog.",
+    screenshot: "/projects/travelindia.jpg",
+    screenshotAlt: "TTI Tours homepage with a colorful Taj Mahal hero and the tagline Colors. Chaos. Magic. India",
   },
   {
     name: "Dehi Foundation",
@@ -260,6 +280,18 @@ export const services: Service[] = [
     featured: true,
   },
 ];
+
+export const marqueeItems = [
+  "C#",
+  "ASP.NET Core 9",
+  "Entity Framework Core",
+  "SQL Server",
+  "REST APIs",
+  "Next.js",
+  "React",
+  "Razorpay & PhonePe",
+  "Layered Architecture",
+] as const;
 
 export const navLinks = [
   { href: "#about", label: "About" },
