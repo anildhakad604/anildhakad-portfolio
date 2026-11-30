@@ -1,16 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { navLinks, profile } from "@/lib/data";
 import Container from "@/components/ui/Container";
 
+const ease = "ease-[cubic-bezier(0.16,1,0.3,1)]";
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, visible: false });
 
+  const navRef = useRef<HTMLElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+
+  // Glass once scrolled; slide away when scrolling down, back when scrolling up.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (Math.abs(y - lastY) > 6) {
+        setHidden(y > lastY && y > 320);
+        lastY = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -24,10 +42,18 @@ export default function Header() {
   }, [open]);
 
   useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
     const sections = navLinks
       .map((link) => document.getElementById(link.href.slice(1)))
       .filter((el): el is HTMLElement => el !== null);
-
     if (sections.length === 0) return;
 
     const observer = new IntersectionObserver(
@@ -38,133 +64,206 @@ export default function Header() {
       },
       { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
     );
-
     sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+
+    // Clear the highlight when back at the hero.
+    const hero = document.getElementById("top");
+    const heroObserver = hero
+      ? new IntersectionObserver(([entry]) => entry.isIntersecting && setActiveId(""), {
+          rootMargin: "-45% 0px -45% 0px",
+        })
+      : null;
+    if (hero) heroObserver?.observe(hero);
+
+    return () => {
+      observer.disconnect();
+      heroObserver?.disconnect();
+    };
   }, []);
+
+  // The pill indicator follows the hovered link, falling back to the active section.
+  const measure = useCallback(() => {
+    const id = hoverId ?? activeId;
+    const link = id ? linkRefs.current[id] : null;
+    const nav = navRef.current;
+    if (!link || !nav) {
+      setIndicator((prev) => ({ ...prev, visible: false }));
+      return;
+    }
+    const navBox = nav.getBoundingClientRect();
+    const box = link.getBoundingClientRect();
+    setIndicator({ left: box.left - navBox.left, width: box.width, visible: true });
+  }, [hoverId, activeId]);
+
+  useIsoLayoutEffect(() => {
+    measure();
+  }, [measure]);
+
+  useEffect(() => {
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
 
   return (
     <>
-    <header
-      className={`animate-header-in fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ${
-        scrolled || open ? "border-line bg-paper/75 backdrop-blur-xl" : "border-transparent bg-transparent"
-      }`}
-    >
-      <Container className="flex h-16 items-center justify-between sm:h-20">
-        <a
-          href="#top"
-          className="group flex items-center gap-3 text-ink"
-          onClick={() => setOpen(false)}
-        >
-          <span
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-transform duration-700 ${ease} ${
+          hidden && !open ? "-translate-y-[120%]" : "translate-y-0"
+        }`}
+      >
+        <div className="animate-header-in">
+          <div
             aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-accent/50 font-display text-[15px] font-semibold italic text-accent transition-colors duration-500 group-hover:bg-accent group-hover:text-paper"
-          >
-            AD
-          </span>
-          <span className="font-display text-xl font-semibold tracking-tight sm:text-[1.35rem]">
-            Anil Kumar Dhakad
-            <span className="text-accent">.</span>
-          </span>
-        </a>
+            className={`pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-bg via-bg/70 to-transparent transition-opacity duration-500 ${
+              scrolled ? "opacity-100" : "opacity-0"
+            }`}
+          />
+          <Container className="relative flex h-20 items-center justify-between gap-6 sm:h-24">
+            <a href="#top" className="group flex items-center gap-3 text-ink" onClick={() => setOpen(false)}>
+              <span
+                aria-hidden="true"
+                className="border-aurora relative flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.03] font-serif text-[17px] italic text-ink transition-transform duration-700 group-hover:rotate-[360deg]"
+              >
+                AD
+              </span>
+              <span className="flex flex-col leading-none">
+                <span className="text-[15px] font-semibold tracking-[-0.02em]">{profile.name}</span>
+                <span className="mt-1 hidden font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint sm:block">
+                  .NET · Full-stack
+                </span>
+              </span>
+            </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
-          {navLinks.map((link) => {
-            const isActive = activeId === link.href.slice(1);
-            return (
+            <nav
+              ref={navRef}
+              aria-label="Primary"
+              onMouseLeave={() => setHoverId(null)}
+              className="glass relative hidden items-center rounded-full p-1.5 lg:flex"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute top-1.5 bottom-1.5 rounded-full bg-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-[left,width,opacity] duration-500 ${ease} ${
+                  indicator.visible ? "opacity-100" : "opacity-0"
+                }`}
+                style={{ left: indicator.left, width: indicator.width }}
+              />
+              {navLinks.map((link) => {
+                const id = link.href.slice(1);
+                const isActive = activeId === id;
+                return (
+                  <a
+                    key={link.href}
+                    ref={(el) => {
+                      linkRefs.current[id] = el;
+                    }}
+                    href={link.href}
+                    onMouseEnter={() => setHoverId(id)}
+                    onFocus={() => setHoverId(id)}
+                    onBlur={() => setHoverId(null)}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300 xl:px-5 ${
+                      isActive || hoverId === id ? "text-ink" : "text-ink-soft"
+                    }`}
+                  >
+                    {isActive ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-1/2 top-1 h-1 w-1 -translate-x-1/2 rounded-full bg-accent-3 shadow-[0_0_8px_var(--color-accent-3)]"
+                      />
+                    ) : null}
+                    {link.label}
+                  </a>
+                );
+              })}
+            </nav>
+
+            <div className="hidden items-center gap-3 lg:flex">
+              <a
+                href={profile.resumeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border-aurora group inline-flex items-center gap-2 rounded-full bg-white/[0.03] px-5 py-2.5 text-[13px] font-medium text-ink backdrop-blur-md transition-colors duration-500 hover:bg-white/[0.08]"
+              >
+                Resume
+                <span
+                  aria-hidden="true"
+                  className={`inline-block transition-transform duration-500 ${ease} group-hover:-translate-y-0.5 group-hover:translate-x-0.5`}
+                >
+                  ↗
+                </span>
+              </a>
+            </div>
+
+            <button
+              type="button"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen((v) => !v)}
+              className="glass relative z-10 flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full lg:hidden"
+            >
+              <span
+                className={`h-px w-5 bg-ink transition-transform duration-500 ${ease} ${
+                  open ? "translate-y-[3.5px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`h-px w-5 bg-ink transition-transform duration-500 ${ease} ${
+                  open ? "-translate-y-[3.5px] -rotate-45" : ""
+                }`}
+              />
+            </button>
+          </Container>
+        </div>
+      </header>
+
+      <div
+        id="mobile-menu"
+        aria-hidden={!open}
+        inert={!open}
+        className={`fixed inset-0 z-40 overflow-hidden bg-bg transition-[clip-path] duration-[900ms] ${ease} lg:hidden ${
+          open ? "[clip-path:circle(150%_at_calc(100%-2.75rem)_3rem)]" : "[clip-path:circle(0%_at_calc(100%-2.75rem)_3rem)]"
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className="animate-aurora-a pointer-events-none absolute -right-1/3 -top-1/4 h-[70vh] w-[70vh] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-accent)_22%,transparent)_0%,transparent_65%)]"
+        />
+        <Container className="relative flex h-full flex-col justify-between pb-10 pt-28">
+          <nav aria-label="Mobile" className="flex flex-col">
+            {navLinks.map((link, i) => (
               <a
                 key={link.href}
                 href={link.href}
-                aria-current={isActive ? "true" : undefined}
-                className={`group relative py-1 text-[11px] uppercase tracking-[0.2em] transition-colors duration-300 ${
-                  isActive ? "text-ink" : "text-ink-soft hover:text-ink"
-                }`}
+                onClick={() => setOpen(false)}
+                className={`group flex items-baseline gap-4 border-b border-line py-4 text-[clamp(2rem,8vw,3.25rem)] font-medium tracking-[-0.04em] text-ink transition-[opacity,transform] duration-700 ${ease}`}
+                style={{
+                  transitionDelay: open ? `${150 + i * 60}ms` : "0ms",
+                  opacity: open ? 1 : 0,
+                  transform: open ? "translateY(0)" : "translateY(28px)",
+                }}
               >
-                {link.label}
-                <span
-                  className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                  }`}
-                />
+                <span className="font-mono text-[11px] tracking-[0.2em] text-accent">0{i + 1}</span>
+                <span className="transition-transform duration-500 group-hover:translate-x-2">{link.label}</span>
               </a>
-            );
-          })}
-        </nav>
-
-        <div className="hidden md:block">
+            ))}
+          </nav>
           <a
             href={profile.resumeHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative isolate inline-flex overflow-hidden rounded-full border border-accent/60 px-5 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-accent transition-colors duration-500 hover:text-paper"
+            onClick={() => setOpen(false)}
+            className={`border-aurora rounded-full bg-white/[0.03] px-4 py-4 text-center text-[14px] font-medium text-ink transition-[opacity,transform] duration-700 ${ease}`}
+            style={{
+              transitionDelay: open ? `${150 + navLinks.length * 60}ms` : "0ms",
+              opacity: open ? 1 : 0,
+              transform: open ? "translateY(0)" : "translateY(28px)",
+            }}
           >
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 -z-10 translate-y-full bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0"
-            />
-            Resume
+            Download Resume ↗
           </a>
-        </div>
-
-        <button
-          type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((v) => !v)}
-          className="relative z-10 flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"
-        >
-          <span
-            className={`h-px w-6 bg-ink transition-transform duration-300 ${open ? "translate-y-[3.5px] rotate-45" : ""}`}
-          />
-          <span
-            className={`h-px w-6 bg-ink transition-transform duration-300 ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`}
-          />
-        </button>
-      </Container>
-    </header>
-
-    <div
-      id="mobile-menu"
-      className={`fixed inset-x-0 top-16 bottom-0 z-40 bg-paper transition-opacity duration-500 ease-out sm:top-20 md:hidden ${
-        open ? "opacity-100" : "pointer-events-none opacity-0"
-      }`}
-    >
-      <Container className="flex h-full flex-col justify-between py-8">
-        <nav aria-label="Mobile" className="flex flex-col">
-          {navLinks.map((link, i) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="flex items-baseline gap-4 border-b border-line py-4 font-display text-3xl font-medium text-ink transition-all duration-500 ease-out"
-              style={{
-                transitionDelay: open ? `${i * 60}ms` : "0ms",
-                opacity: open ? 1 : 0,
-                transform: open ? "translateY(0)" : "translateY(14px)",
-              }}
-            >
-              <span className="font-mono text-[10px] tracking-[0.2em] text-accent">0{i + 1}</span>
-              {link.label}
-            </a>
-          ))}
-        </nav>
-        <a
-          href={profile.resumeHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => setOpen(false)}
-          className="rounded-full border border-accent px-4 py-3.5 text-center text-[12px] font-medium uppercase tracking-[0.2em] text-accent transition-all duration-500 ease-out"
-          style={{
-            transitionDelay: open ? `${navLinks.length * 60}ms` : "0ms",
-            opacity: open ? 1 : 0,
-            transform: open ? "translateY(0)" : "translateY(14px)",
-          }}
-        >
-          Resume
-        </a>
-      </Container>
-    </div>
+        </Container>
+      </div>
     </>
   );
 }

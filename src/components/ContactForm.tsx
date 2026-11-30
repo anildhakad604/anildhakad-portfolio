@@ -5,17 +5,9 @@ import Magnetic from "@/components/Magnetic";
 import { profile } from "@/lib/data";
 
 const fieldClass =
-  "peer mt-2 w-full border-0 border-b border-line bg-transparent px-0 py-3 text-[15px] text-ink outline-none transition-colors duration-300 focus:border-accent focus-visible:outline-none";
-const labelClass = "font-mono text-[10px] uppercase tracking-[0.25em] text-ink-faint";
-
-function FocusLine() {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] peer-focus:scale-x-100"
-    />
-  );
-}
+  "peer w-full rounded-xl border border-line bg-white/[0.02] px-4 pb-3 pt-7 text-[15px] text-ink outline-none transition-[border-color,background-color,box-shadow] duration-500 placeholder:text-transparent hover:border-line-strong focus:border-accent/60 focus:bg-white/[0.04] focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_12%,transparent)] focus-visible:outline-none";
+const labelClass =
+  "pointer-events-none absolute left-4 top-[1.1rem] origin-left font-mono text-[11px] uppercase tracking-[0.2em] text-ink-faint transition-[transform,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] peer-focus:-translate-y-2.5 peer-focus:scale-[0.85] peer-focus:text-accent peer-[:not(:placeholder-shown)]:-translate-y-2.5 peer-[:not(:placeholder-shown)]:scale-[0.85]";
 
 export default function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sent">("idle");
@@ -35,50 +27,60 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8" noValidate>
-      <div className="grid gap-8 sm:grid-cols-2">
-        <div>
-          <label htmlFor="name" className={labelClass}>
-            Name
-          </label>
-          <div className="relative">
-            <input id="name" name="name" type="text" required autoComplete="name" className={fieldClass} />
-            <FocusLine />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="email" className={labelClass}>
-            Email
-          </label>
-          <div className="relative">
-            <input id="email" name="email" type="email" required autoComplete="email" className={fieldClass} />
-            <FocusLine />
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <label htmlFor="message" className={labelClass}>
-          Message
-        </label>
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="relative">
-          <textarea id="message" name="message" required rows={5} className={`${fieldClass} block resize-y`} />
-          <FocusLine />
+          <input id="name" name="name" type="text" required autoComplete="name" placeholder="Name" className={fieldClass} />
+          <label htmlFor="name" className={labelClass}>
+            Your name
+          </label>
+        </div>
+        <div className="relative">
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="Email"
+            className={fieldClass}
+          />
+          <label htmlFor="email" className={labelClass}>
+            Email address
+          </label>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-5 pt-2">
+      <div className="relative">
+        <textarea
+          id="message"
+          name="message"
+          required
+          rows={6}
+          placeholder="Message"
+          className={`${fieldClass} block resize-y`}
+        />
+        <label htmlFor="message" className={labelClass}>
+          Tell me about the project
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-5 pt-3">
         <Magnetic strength={0.3}>
           <button
             type="submit"
-            className="group relative isolate inline-flex items-center gap-3 overflow-hidden rounded-full border border-ink bg-ink px-8 py-4 text-[13px] font-medium uppercase tracking-[0.16em] text-paper transition-colors duration-500 hover:border-accent"
+            className="group relative isolate inline-flex items-center gap-3 rounded-full px-8 py-4 text-[14px] font-medium text-bg transition-transform duration-500 active:scale-[0.97]"
           >
+            <span aria-hidden="true" className="btn-halo" />
             <span
               aria-hidden="true"
-              className="absolute inset-0 -z-10 translate-y-full rounded-full bg-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0"
+              className="absolute inset-0 rounded-full bg-linear-to-r from-accent via-accent-2 to-accent-3 transition-[filter] duration-500 group-hover:brightness-110"
             />
-            Send Message
-            <span aria-hidden="true" className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1">
+            <span className="relative">Send message</span>
+            <span
+              aria-hidden="true"
+              className="relative inline-block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 group-hover:-rotate-45"
+            >
               →
             </span>
           </button>

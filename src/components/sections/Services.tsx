@@ -3,9 +3,15 @@ import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { services } from "@/lib/data";
 
+const ease = "ease-[cubic-bezier(0.16,1,0.3,1)]";
+
 export default function Services() {
+  // The featured service leads as a large card; the rest follow as interactive rows.
+  const featured = services.find((service) => service.featured);
+  const rest = services.filter((service) => !service.featured);
+
   return (
-    <section id="services" className="border-b border-line py-28 sm:py-36">
+    <section id="services" className="relative border-t border-line py-28 sm:py-40">
       <Container>
         <SectionHeading
           index="05"
@@ -15,79 +21,103 @@ export default function Services() {
           description="Freelance, contract, or full-time — the shape of the engagement matters less than having one person who can own a feature from database to browser."
         />
 
-        <div className="mt-16 grid gap-6 sm:grid-cols-2">
-          {services.map((service, i) => {
-            const featured = Boolean(service.featured);
-            return (
-              <Reveal
-                as="div"
-                key={service.title}
-                delay={(i % 2) * 120}
-                className={`group relative overflow-hidden border p-8 transition-[border-color,translate,box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 sm:p-10 ${
-                  featured
-                    ? "lux-corners lux-corners-inset border-band bg-band text-band-text hover:shadow-[0_40px_80px_-40px_rgba(17,14,10,0.6)] sm:col-span-2"
-                    : "border-line bg-paper hover:border-accent/40 hover:shadow-[0_30px_60px_-36px_rgba(134,102,41,0.35)]"
-                }`}
-              >
+        {featured ? (
+          <Reveal as="div" delay={100} className="mt-16 sm:mt-24">
+            <div
+              data-spotlight
+              className="spotlight group relative overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--color-accent)_14%,var(--color-surface)),var(--color-bg-soft)_55%)] p-8 sm:p-12 xl:p-16"
+            >
+              <div
+                aria-hidden="true"
+                className="animate-aurora-a pointer-events-none absolute -right-32 -top-40 -z-10 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-accent-3)_20%,transparent)_0%,transparent_65%)]"
+              />
+              <div
+                aria-hidden="true"
+                className="bg-grid pointer-events-none absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(ellipse_at_top_right,#000,transparent_70%)]"
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
+                  Focus area
+                </span>
+                <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
+                  {String(services.indexOf(featured) + 1).padStart(2, "0")}
+                </span>
+              </div>
+
+              <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-16">
+                <div className="lg:col-span-7">
+                  <h3 className="text-[clamp(2rem,3.6vw,4rem)] font-medium leading-[1.02] tracking-[-0.045em] text-ink">
+                    {featured.title.includes(" & ") ? (
+                      <>
+                        {featured.title.split(" & ")[0]} <span className="accent-word text-aurora">&amp;</span>{" "}
+                        {featured.title.split(" & ").slice(1).join(" & ")}
+                      </>
+                    ) : (
+                      featured.title
+                    )}
+                  </h3>
+                  <p className="mt-6 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">{featured.description}</p>
+                </div>
+                <ul className="space-y-3 self-end lg:col-span-5">
+                  {featured.points.map((point) => (
+                    <li
+                      key={point}
+                      className="glass flex items-center gap-4 rounded-2xl px-5 py-4 text-[15px] text-ink transition-transform duration-500 hover:translate-x-1"
+                    >
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-accent to-accent-3 text-[12px] text-bg">
+                        ✓
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </Reveal>
+        ) : null}
+
+        <ul className="mt-6 border-b border-line">
+          {rest.map((service, i) => (
+            <Reveal as="li" key={service.title} delay={i * 80} className="border-t border-line">
+              <div className="group relative isolate grid gap-6 overflow-hidden py-10 sm:py-12 lg:grid-cols-12 lg:items-start lg:gap-10">
+                {/* Hover wash that sweeps in from the left. */}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-linear-to-r from-accent via-gold-light to-accent transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
+                  className={`pointer-events-none absolute inset-0 -z-10 origin-left scale-x-0 bg-linear-to-r from-accent/[0.07] via-accent-2/[0.04] to-transparent transition-transform duration-700 ${ease} group-hover:scale-x-100`}
                 />
-                {featured ? (
-                  <span
-                    aria-hidden="true"
-                    className="animate-drift pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-gold)_28%,transparent)_0%,transparent_70%)]"
-                  />
-                ) : null}
-
-                <div className="relative flex items-start justify-between gap-4">
-                  <span
-                    className={`font-display text-6xl font-medium italic leading-none lining-nums ${
-                      featured ? "text-gold" : "text-outline transition-colors duration-500 group-hover:text-accent/15"
-                    }`}
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {featured ? (
-                    <span className="rounded-full border border-gold-light/50 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.22em] text-gold-light">
-                      Focus area
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className={`relative ${featured ? "mt-8 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-14" : "mt-8"}`}>
-                  <div>
-                    <h3
-                      className={`font-display font-medium leading-tight ${
-                        featured ? "text-3xl text-band-text sm:text-4xl" : "text-[1.75rem] text-ink"
-                      }`}
-                    >
-                      {service.title}
-                    </h3>
-                    <p
-                      className={`mt-4 text-[15px] leading-relaxed ${featured ? "text-band-text/75" : "text-ink-soft"}`}
-                    >
-                      {service.description}
-                    </p>
-                  </div>
-                  <ul className={`space-y-2.5 ${featured ? "lg:border-l lg:border-band-text/15 lg:pl-10 lg:pt-1" : "mt-6"}`}>
+                <span className="font-mono text-[12px] tracking-[0.2em] text-ink-faint transition-colors duration-500 group-hover:text-accent lg:col-span-1 lg:pt-3">
+                  {String(services.indexOf(service) + 1).padStart(2, "0")}
+                </span>
+                <h3
+                  className={`text-[clamp(1.75rem,2.8vw,3.1rem)] font-medium leading-[1.05] tracking-[-0.04em] text-ink transition-transform duration-700 ${ease} group-hover:translate-x-3 lg:col-span-5`}
+                >
+                  {service.title}
+                </h3>
+                <div className="lg:col-span-5 lg:pt-2">
+                  <p className="text-[15px] leading-relaxed text-ink-soft sm:text-base">{service.description}</p>
+                  <ul className="mt-5 flex flex-wrap gap-2">
                     {service.points.map((point) => (
                       <li
                         key={point}
-                        className={`flex gap-3 text-sm ${featured ? "text-band-text/85" : "text-ink-soft"}`}
+                        className="rounded-full border border-line px-3 py-1 text-[12px] text-ink-soft transition-colors duration-500 group-hover:border-line-strong"
                       >
-                        <span aria-hidden="true" className={featured ? "text-gold-light" : "text-accent"}>
-                          ✦
-                        </span>
-                        <span>{point}</span>
+                        {point}
                       </li>
                     ))}
                   </ul>
                 </div>
-              </Reveal>
-            );
-          })}
-        </div>
+                <span
+                  aria-hidden="true"
+                  className={`hidden h-12 w-12 items-center justify-center justify-self-end rounded-full border border-line text-ink-soft transition-[background-color,border-color,color,rotate] duration-500 ${ease} group-hover:rotate-45 group-hover:border-transparent group-hover:bg-ink group-hover:text-bg lg:col-span-1 lg:flex`}
+                >
+                  ↑
+                </span>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
       </Container>
     </section>
   );

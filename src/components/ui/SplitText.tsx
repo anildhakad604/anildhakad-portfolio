@@ -3,7 +3,8 @@ import type { CSSProperties } from "react";
 /**
  * Splits text into masked words for the `words` Reveal variant.
  * Words listed in `accentWords` (compared without punctuation, case-insensitive)
- * are set in gold italic. The full sentence stays as normal text for screen readers.
+ * are set in serif italic with the aurora gradient. The full sentence stays as
+ * normal text for screen readers.
  */
 export default function SplitText({
   text,
@@ -26,7 +27,7 @@ export default function SplitText({
           <span key={`${word}-${i}`}>
             <span className="split-word">
               <span className="split-word-inner" style={{ "--i": startIndex + i } as CSSProperties}>
-                {isAccent ? <span className="text-gold font-medium italic">{word}</span> : word}
+                {isAccent ? <span className="accent-word text-aurora">{word}</span> : word}
               </span>
             </span>
             {i < words.length - 1 ? " " : null}

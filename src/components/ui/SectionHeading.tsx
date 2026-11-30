@@ -1,50 +1,52 @@
 import Reveal from "@/components/Reveal";
 import SplitText from "@/components/ui/SplitText";
 
+/**
+ * Section opener: an indexed eyebrow pill, a large fluid heading with word-mask
+ * reveal, and (on wide screens) the description set beside it.
+ */
 export default function SectionHeading({
   index,
   title,
   eyebrow,
   description,
   accentWords,
-  align = "left",
 }: {
   index: string;
   title: string;
   eyebrow: string;
   description?: string;
   accentWords?: readonly string[];
-  align?: "left" | "center";
 }) {
   return (
-    <div className={`relative isolate max-w-3xl ${align === "center" ? "mx-auto text-center" : ""}`}>
-      <span
-        aria-hidden="true"
-        className={`text-outline pointer-events-none absolute -top-[5.75rem] -z-10 select-none font-display text-[6.5rem] font-medium italic leading-none lining-nums sm:-top-[7.6rem] sm:text-[9rem] ${
-          align === "center" ? "left-1/2 -translate-x-1/2" : "-left-1 sm:-left-3"
-        }`}
-      >
-        {index}
-      </span>
+    <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <div className={description ? "lg:col-span-8" : "lg:col-span-10"}>
+        <Reveal
+          as="div"
+          className="inline-flex items-center gap-3 rounded-full border border-line bg-white/[0.02] py-1.5 pl-1.5 pr-4 font-mono text-[11px] uppercase tracking-[0.22em] text-ink-soft"
+        >
+          <span className="rounded-full bg-linear-to-r from-accent to-accent-3 px-2.5 py-1 text-[10px] font-medium tracking-[0.1em] text-bg">
+            {index}
+          </span>
+          {eyebrow}
+        </Reveal>
 
-      <Reveal as="div" className={`flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.3em] text-accent ${
-        align === "center" ? "justify-center" : ""
-      }`}>
-        <Reveal as="span" variant="line" className="inline-block h-px w-10 origin-left bg-accent" />
-        <span>{eyebrow}</span>
-      </Reveal>
-
-      <Reveal
-        as="h2"
-        variant="words"
-        delay={80}
-        className="mt-5 font-display text-[2.6rem] font-medium leading-[1.05] tracking-[-0.01em] text-ink text-balance sm:text-6xl"
-      >
-        <SplitText text={title} accentWords={accentWords} />
-      </Reveal>
+        <Reveal
+          as="h2"
+          variant="words"
+          delay={80}
+          className="mt-7 font-display text-[clamp(2.4rem,4.8vw,6.25rem)] font-medium leading-[0.98] tracking-[-0.04em] text-ink text-balance"
+        >
+          <SplitText text={title} accentWords={accentWords} />
+        </Reveal>
+      </div>
 
       {description ? (
-        <Reveal as="p" delay={300} className="mt-6 max-w-2xl text-base leading-relaxed text-ink-soft">
+        <Reveal
+          as="p"
+          delay={300}
+          className="max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base lg:col-span-4 lg:justify-self-end lg:pb-3"
+        >
           {description}
         </Reveal>
       ) : null}

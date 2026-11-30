@@ -1,38 +1,43 @@
 import Container from "@/components/ui/Container";
 import { navLinks, profile } from "@/lib/data";
 
+const linkClass = "link-underline text-[15px] text-ink-soft transition-colors duration-300 hover:text-ink";
+
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative overflow-hidden bg-band text-band-text">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gold/60 to-transparent" />
-      <Container className="flex flex-col gap-12 pt-20 pb-10 sm:pt-24">
-        <div className="flex flex-col justify-between gap-12 sm:flex-row">
-          <div className="max-w-sm">
-            <a href="#top" className="group inline-flex items-center gap-3 text-band-text">
-              <span
-                aria-hidden="true"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/60 font-display text-base font-semibold italic text-gold-light transition-colors duration-500 group-hover:bg-gold group-hover:text-band"
-              >
-                AD
-              </span>
-              <span className="font-display text-2xl font-semibold tracking-tight">
-                Anil Kumar Dhakad<span className="text-gold">.</span>
-              </span>
-            </a>
-            <p className="mt-5 text-sm leading-relaxed text-band-text/60">
-              Full-stack .NET developer based in {profile.city}.
+    <footer className="relative isolate overflow-hidden border-t border-line bg-bg">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-accent/60 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="animate-aurora-b pointer-events-none absolute -bottom-1/2 left-1/2 -z-10 h-[40rem] w-[80rem] max-w-[160vw] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,color-mix(in_srgb,var(--color-accent)_18%,transparent)_0%,transparent_65%)]"
+      />
+
+      <Container className="flex flex-col gap-16 pb-10 pt-20 sm:pt-28">
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-6 lg:col-span-5">
+            <p className="text-[clamp(1.75rem,2.6vw,2.75rem)] font-medium leading-[1.1] tracking-[-0.035em] text-ink">
+              Got an API that needs to <span className="accent-word text-aurora">hold up</span>? Let&rsquo;s talk.
             </p>
+            <a
+              href={`mailto:${profile.email}`}
+              className="link-underline mt-6 inline-block font-mono text-[13px] tracking-wide text-ink-soft hover:text-ink"
+            >
+              {profile.email}
+            </a>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:flex sm:gap-20">
+          <div className="grid grid-cols-2 gap-10 md:col-span-6 md:justify-self-end md:gap-24 lg:col-span-7">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-gold-light/80">Site</p>
-              <ul className="mt-4 space-y-2.5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-ink-faint">Sitemap</p>
+              <ul className="mt-5 space-y-3">
                 {navLinks.map((link) => (
                   <li key={link.href}>
-                    <a href={link.href} className="text-sm text-band-text/70 transition-colors duration-300 hover:text-gold-light">
+                    <a href={link.href} className={linkClass}>
                       {link.label}
                     </a>
                   </li>
@@ -41,34 +46,21 @@ export default function Footer() {
             </div>
 
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-gold-light/80">Elsewhere</p>
-              <ul className="mt-4 space-y-2.5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-ink-faint">Elsewhere</p>
+              <ul className="mt-5 space-y-3">
                 <li>
-                  <a
-                    href={profile.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-band-text/70 transition-colors duration-300 hover:text-gold-light"
-                  >
-                    GitHub
+                  <a href={profile.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    GitHub ↗
                   </a>
                 </li>
                 <li>
-                  <a
-                    href={profile.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-band-text/70 transition-colors duration-300 hover:text-gold-light"
-                  >
-                    LinkedIn
+                  <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    LinkedIn ↗
                   </a>
                 </li>
                 <li>
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="text-sm text-band-text/70 transition-colors duration-300 hover:text-gold-light"
-                  >
-                    Email
+                  <a href={profile.resumeHref} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    Resume ↗
                   </a>
                 </li>
               </ul>
@@ -76,22 +68,33 @@ export default function Footer() {
           </div>
         </div>
 
-        <p
-          aria-hidden="true"
-          className="select-none text-center font-display text-[13vw] font-medium italic leading-none tracking-tight text-transparent [-webkit-text-stroke:1px_color-mix(in_srgb,var(--color-gold)_45%,transparent)] lg:text-[9.5rem]"
-        >
-          Anil Dhakad
-        </p>
+        <div className="sd-rise">
+          <p
+            aria-hidden="true"
+            className="select-none whitespace-nowrap text-center text-[clamp(3.5rem,15.5vw,22rem)] font-semibold leading-[0.8] tracking-[-0.07em] text-transparent [background-clip:text] [-webkit-background-clip:text] bg-linear-to-b from-white/[0.14] to-white/0"
+          >
+            Anil Dhakad
+          </p>
+        </div>
 
-        <div className="flex flex-col gap-3 border-t border-band-text/10 pt-6 text-xs text-band-text/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-t border-line pt-6 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Anil Kumar Dhakad. All rights reserved.</p>
-          <p>Built with Next.js, TypeScript &amp; Tailwind CSS.</p>
+          <p className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-pulse-ring absolute inset-0 rounded-full bg-accent-3/60" />
+              <span className="relative h-2 w-2 rounded-full bg-accent-3" />
+            </span>
+            Designed &amp; built in {profile.city} with Next.js
+          </p>
           <a
             href="#top"
-            className="group inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-gold-light/80 transition-colors hover:text-gold-light"
+            className="group inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-ink-soft transition-colors hover:text-ink"
           >
             Back to top
-            <span aria-hidden="true" className="inline-block transition-transform duration-500 group-hover:-translate-y-1">
+            <span
+              aria-hidden="true"
+              className="glass flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-500 group-hover:-translate-y-1"
+            >
               ↑
             </span>
           </a>

@@ -82,26 +82,6 @@ export type ClientProject = {
 
 export const clientWork: ClientProject[] = [
   {
-    name: "Vimaura",
-    url: "https://vimauranatural.com/",
-    domain: "vimauranatural.com",
-    category: "E-Commerce",
-    description:
-      "Full-stack e-commerce store for millet-based natural hair and skin care, built on ASP.NET Core 9, Razor Pages, and Entity Framework Core, covering browsing, cart, checkout, and invoicing.",
-    screenshot: "/projects/vimaura.jpg",
-    screenshotAlt: "Vimaura shop listing page showing product grid with millet-based hair care bottles",
-  },
-  {
-    name: "SweetyNX",
-    url: "https://sweetynx.com/",
-    domain: "sweetynx.com",
-    category: "E-Commerce",
-    description:
-      "Full-stack e-commerce platform for kids' fashion with a Next.js/Node.js front end and an admin dashboard for products, orders, and inventory.",
-    screenshot: "/projects/sweetynx.jpg",
-    screenshotAlt: "SweetyNX homepage showing the formal collection promotional banner for girls' clothing",
-  },
-  {
     name: "Dr Astro Crystals",
     url: "https://theastrocrystals.com/",
     domain: "theastrocrystals.com",
@@ -180,6 +160,26 @@ export const clientWork: ClientProject[] = [
       "Social welfare nonprofit site covering animal rescue, community aid, and education programs, with donation and volunteer flows.",
     screenshot: "/projects/dehifoundation.jpg",
     screenshotAlt: "Dehi Foundation homepage with animals and birds being fed at sunset",
+  },
+  {
+    name: "Vimaura",
+    url: "https://vimauranatural.com/",
+    domain: "vimauranatural.com",
+    category: "E-Commerce",
+    description:
+      "Full-stack e-commerce store for millet-based natural hair and skin care, built on ASP.NET Core 9, Razor Pages, and Entity Framework Core, covering browsing, cart, checkout, and invoicing.",
+    screenshot: "/projects/vimaura.jpg",
+    screenshotAlt: "Vimaura shop listing page showing product grid with millet-based hair care bottles",
+  },
+  {
+    name: "SweetyNX",
+    url: "https://sweetynx.com/",
+    domain: "sweetynx.com",
+    category: "E-Commerce",
+    description:
+      "Full-stack e-commerce platform for kids' fashion with a Next.js/Node.js front end and an admin dashboard for products, orders, and inventory.",
+    screenshot: "/projects/sweetynx.jpg",
+    screenshotAlt: "SweetyNX homepage showing the formal collection promotional banner for girls' clothing",
   },
 ];
 

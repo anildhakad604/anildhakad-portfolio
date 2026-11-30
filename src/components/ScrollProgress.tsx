@@ -29,11 +29,11 @@ export default function ScrollProgress() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-0.5 bg-transparent">
+    <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[2px] bg-transparent">
       <div
         ref={barRef}
         style={{ transform: "scaleX(0)" }}
-        className="h-full w-full origin-left bg-linear-to-r from-accent via-gold-light to-gold"
+        className="h-full w-full origin-left bg-linear-to-r from-accent via-accent-2 to-accent-3 shadow-[0_0_12px_var(--color-accent)]"
       />
     </div>
   );
